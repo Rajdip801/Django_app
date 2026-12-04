@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}{{ post.title }} | DevPulse{% endblock %}
+
+{% block content %}
+    <div class="max-w-3xl mx-auto bg-white rounded-2xl border border-slate-200 p-8 md:p-10 shadow-sm">
+        <a href="{% url 'post_list' %}" class="text-sm text-indigo-600 hover:underline font-medium">&larr; Back to all articles</a>
+
+        <div class="mt-4 mb-6">
+            {% if post.category %}
+                <span class="bg-indigo-50 text-indigo-700 text-xs font-semibold px-3 py-1 rounded-full">
+                    {{ post.category.name }}
+                </span>
+            {% endif %}
+            <h1 class="text-3xl md:text-4xl font-extrabold text-slate-900 mt-3 mb-2">{{ post.title }}</h1>
+            <p class="text-sm text-slate-500">
+                Published by <strong class="text-slate-700">{{ post.author.username }}</strong> on {{ post.created_at|date:"F j, Y" }} &bull; {{ post.views_count }} views
+            </p>
+        </div>
+
+        <hr class="border-slate-200 my-6">
+
+        <div class="prose max-w-none text-slate-700 leading-relaxed space-y-4">
+            {{ post.content|linebreaks }}
+        </div>
+
+        {% if user == post.author %}
+            <div class="mt-10 pt-6 border-t border-slate-200 flex space-x-3">
+                <a href="{% url 'post_update' post.slug %}" class="bg-amber-500 hover:bg-amber-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition">
+                    Edit Article
+                </a>
+                <a href="{% url 'post_delete' post.slug %}" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition">
+                    Delete Article
+                </a>
+            </div>
+        {% endif %}
+    </div>
+
+<!-- Comments Section -->
+    <div class="max-w-3xl mx-auto mt-8 bg-white rounded-2xl border border-slate-200 p-8 shadow-sm">
+        <h2 class="text-xl font-bold text-slate-900 mb-6">Discussion ({{ post.comments.count }})</h2>
+
+        {% if user.is_authenticated %}
+            <form method="post" class="mb-8">
+                {% csrf_token %}
+                <textarea name="body" rows="3" required placeholder="Share your thoughts..." class="w-full border border-slate-300 rounded-xl p-3 text-sm focus:outline-none focus:border-indigo-500"></textarea>
+                <button type="submit" class="mt-2 bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2 rounded-lg text-sm font-medium transition">
+                    Post Comment
+                </button>
+            </form>
+        {% else %}
+            <p class="text-sm text-slate-500 mb-6">
+                <a href="/admin/login/?next={{ request.path }}" class="text-indigo-600 font-semibold hover:underline">Log in</a> to join the discussion.
+            </p>
+        {% endif %}
+
+        <div class="space-y-6">
+            {% for comment in comments %}
+                <div class="border-b border-slate-100 pb-5">
+                    <div class="flex justify-between text-xs text-slate-500 mb-1">
+                        <strong class="text-slate-800 text-sm">{{ comment.author.username }}</strong>
+                        <span>{{ comment.created_at|timesince }} ago</span>
+                    </div>
+                    <p class="text-slate-700 text-sm">{{ comment.body }}</p>
+
+                    <!-- Nested Replies -->
+                    {% if comment.replies.all %}
+                        <div class="mt-4 ml-6 pl-4 border-l-2 border-indigo-100 space-y-3">
+                            {% for reply in comment.replies.all %}
+                                <div>
+                                    <div class="flex justify-between text-xs text-slate-500">
+                                        <strong class="text-slate-800">{{ reply.author.username }}</strong>
+                                        <span>{{ reply.created_at|timesince }} ago</span>
+                                    </div>
+                                    <p class="text-slate-600 text-sm">{{ reply.body }}</p>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <!-- Quick Reply Form -->
+                    {% if user.is_authenticated %}
+                        <form method="post" class="mt-3 ml-6 flex gap-2">
+                            {% csrf_token %}
+                            <input type="hidden" name="parent_id" value="{{ comment.id }}">
+                            <input type="text" name="body" required placeholder="Write a reply..." class="flex-grow border border-slate-200 rounded-lg px-3 py-1.5 text-xs">
+                            <button type="submit" class="bg-slate-800 text-white px-3 py-1.5 rounded-lg text-xs font-medium">Reply</button>
+                        </form>
+                    {% endif %}
+                </div>
+            {% empty %}
+                <p class="text-sm text-slate-500">No comments yet. Be the first to start the conversation!</p>
+            {% endfor %}
+        </div>
+    </div>
+
+{% endblock %}
