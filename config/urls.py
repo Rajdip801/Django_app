@@ -16,8 +16,26 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
+from django.views.generic import TemplateView
+from blog.sitemaps import PostSitemap
+from django.contrib.sitemaps.views import sitemap
+from django.conf import settings
+from django.conf.urls.static import static
+
+# 1. Define the sitemaps dictionary BEFORE urlpatterns uses it
+sitemaps = {
+    "posts": PostSitemap,
+}
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path("", include("blog.urls")),
+    path("services/", include("services.urls")),
+    path("robots.txt", TemplateView.as_view(template_name="robots.txt", content_type="text/plain")),
+    path("sitemap.xml", sitemap, {"sitemaps": sitemaps}, name="django.contrib.sitemaps.views.sitemap",),
+    path("ckeditor5/", include("django_ckeditor_5.urls")),
 ]
+
+# Serve uploaded images during local development
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

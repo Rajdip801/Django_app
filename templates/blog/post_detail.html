@@ -11,7 +11,16 @@
                     {{ post.category.name }}
                 </span>
             {% endif %}
-            <h1 class="text-3xl md:text-4xl font-extrabold text-slate-900 mt-3 mb-2">{{ post.title }}</h1>
+            <div class="post_header w-[100%] flex items-center justify-between">
+                <h1 class="text-3xl md:text-4xl font-extrabold text-slate-900 mt-3 mb-2">{{ post.title }}</h1>
+                {% if post.featured_image %}
+                    <img
+                        src="{{ post.featured_image.url }}"
+                        alt="{{ post.meta_title|default:post.title }}"
+                        class="w-48 h-32 aspect-[3/2] object-cover rounded-lg mb-4 shrink-0"
+                    >
+                {% endif %}
+            </div>
             <p class="text-sm text-slate-500">
                 Published by <strong class="text-slate-700">{{ post.author.username }}</strong> on {{ post.created_at|date:"F j, Y" }} &bull; {{ post.views_count }} views
             </p>
@@ -20,8 +29,8 @@
         <hr class="border-slate-200 my-6">
 
         <div class="prose max-w-none text-slate-700 leading-relaxed space-y-4">
-            {{ post.content|linebreaks }}
-        </div>
+                    {{ post.content|safe }}
+                </div>
 
         {% if user == post.author %}
             <div class="mt-10 pt-6 border-t border-slate-200 flex space-x-3">

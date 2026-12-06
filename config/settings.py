@@ -37,6 +37,8 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'django.contrib.sitemaps',
+    "django_ckeditor_5",
     # Local apps
     "accounts",
     "blog",
@@ -120,6 +122,7 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 STATIC_URL = "static/"
+STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
 
@@ -133,3 +136,21 @@ MAILERS = {
 }
 
 AUTH_USER_MODEL = "accounts.CustomUser"
+
+# Media files (for uploaded images inside blog posts)
+MEDIA_URL = "media/"
+MEDIA_ROOT = BASE_DIR / "media/"
+
+# CKEditor 5 CMS Toolbar Configuration
+CKEDITOR_5_CONFIGS = {
+    "default": {
+        "toolbar": [
+            "heading", "|",
+            "bold", "italic", "underline", "strikethrough", "|",
+            "fontColor", "fontBackgroundColor", "|",
+            "link", "bulletedList", "numberedList", "blockQuote", "|",
+            "insertImage", "codeBlock", "|",
+            "undo", "redo",
+        ],
+    },
+}

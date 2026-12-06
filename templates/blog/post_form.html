@@ -6,8 +6,8 @@
         <h1 class="text-2xl font-bold text-slate-900 mb-6">
             {% if object %}Edit "{{ object.title }}"{% else %}Write a New Article{% endif %}
         </h1>
-
-        <form method="post" class="space-y-4 [&_p]:flex [&_p]:flex-col [&_label]:text-sm [&_label]:font-semibold [&_label]:text-slate-700 [&_label]:mb-1 [&_input]:border [&_input]:border-slate-300 [&_input]:rounded-lg [&_input]:p-2.5 [&_select]:border [&_select]:border-slate-300 [&_select]:rounded-lg [&_select]:p-2.5 [&_textarea]:border [&_textarea]:border-slate-300 [&_textarea]:rounded-lg [&_textarea]:p-2.5">
+        {{ form.media }}
+        <form method="post" enctype="multipart/form-data" class="space-y-4 [&_p]:flex [&_p]:flex-col [&_label]:text-sm [&_label]:font-semibold [&_label]:text-slate-700 [&_label]:mb-1 [&_input]:border [&_input]:border-slate-300 [&_input]:rounded-lg [&_input]:p-2.5 [&_select]:border [&_select]:border-slate-300 [&_select]:rounded-lg [&_select]:p-2.5 [&_textarea]:border [&_textarea]:border-slate-300 [&_textarea]:rounded-lg [&_textarea]:p-2.5">
             {% csrf_token %}
             {{ form.as_p }}
             <div class="pt-4 flex items-center space-x-3">
